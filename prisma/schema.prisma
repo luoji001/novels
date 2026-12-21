@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Mode {
+  MANUAL
+  AUTO
+  TIMED
+}
+
+enum Stage {
+  PENDING
+  SCHEDULED
+  LIVE
+  ARCHIVED
+  REJECTED
+}
+
+model Book {
+  id            String     @id @default(cuid())
+  source        String
+  externalId    String
+  title         String
+  author        String
+  category      String
+  summary       String
+  cover         Bytes?
+  coverRevision Int        @default(0)
+  coverDigest   String?
+  artwork       String?
+  revision      Int
+  digest        String
+  hidden        Boolean    @default(false)
+  featured      Int        @default(0)
+  mode          Mode       @default(MANUAL)
+  slots         String     @default("08:00,20:00")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  chapters      Chapter[]
+  shelf         Shelf[]
+  progress      Progress[]
+  visits        Visit[]
+  logs          SyncLog[]
+
+  @@unique([source, externalId])
+  @@index([hidden, category])
+}
+
+model Chapter {
+  id          String    @id @default(cuid())
+  bookId      String
+  book        Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  number      Int
+  liveId      String?   @unique
+  live        Version?  @relation("current", fields: [liveId], references: [id])
+  publishedAt DateTime?
+  versions    Version[] @relation("history")
+
+  @@unique([bookId, number])
+  @@index([publishedAt])
+}
+
+model Version {
+  id         String    @id @default(cuid())
+  chapterId  String
+  chapter    Chapter   @relation("history", fields: [chapterId], references: [id], onDelete: Cascade)
+  current    Chapter?  @relation("current")
+  revision   Int
+  title      String
+  content    String    @db.Text
+  wordCount  Int
+  digest     String
+  stage      Stage     @default(PENDING)
+  published  Boolean   @default(false)
+  releaseAt  DateTime?
+  receivedAt DateTime  @default(now())
+
+  @@unique([chapterId, revision])
+  @@index([stage, releaseAt])
+}
+
+model SyncLog {
+  id        String   @id @default(cuid())
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  bookId    String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model User {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  password  String
+  admin     Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  shelf     Shelf[]
+  progress  Progress[]
+}
+
+model Shelf {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, bookId])
+}
+
+model Progress {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  number    Int
+  paragraph Int
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, bookId])
+}
+
+model Visit {
+  id        String   @id @default(cuid())
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  number    Int
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([bookId])
+}

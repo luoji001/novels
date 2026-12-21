@@ -1,0 +1,17 @@
+name: shiye-local
+services:
+  db:
+    image: postgres:16-alpine
+    ports: ["127.0.0.1:55439:5432"]
+    environment:
+      POSTGRES_DB: shiye
+      POSTGRES_USER: shiye
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?run pnpm local first}
+    volumes: ["books:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiye -d shiye"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+volumes:
+  books:

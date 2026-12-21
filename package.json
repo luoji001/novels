@@ -1,0 +1,51 @@
+{
+  "name": "information-novle",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3210",
+    "build": "prisma generate && next build",
+    "start": "next start -H 127.0.0.1 -p 3210",
+    "worker": "tsx --env-file-if-exists=.env scripts/worker.ts",
+    "db:init": "prisma generate && prisma migrate deploy",
+    "demo": "tsx --env-file-if-exists=.env scripts/demo.ts",
+    "local": "node scripts/local.mjs",
+    "agent:sync": "node scripts/sync-local.mjs",
+    "test": "vitest run tests/policy.test.ts",
+    "test:e2e": "node scripts/validate.mjs",
+    "verify": "pnpm test && pnpm build && pnpm test:e2e",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "^17.2.3",
+    "lucide-react": "^0.575.0",
+    "next": "^16.2.0",
+    "next-auth": "5.0.0-beta.32",
+    "pg": "^8.16.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "sharp": "^0.34.5",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@tailwindcss/postcss": "^4.2.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.16.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "prisma": "7.10.1",
+    "tailwindcss": "^4.2.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0",
+    "prettier": "^3.8.1"
+  }
+}

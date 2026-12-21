@@ -1,0 +1,107 @@
+.admin .heading {
+  margin: 0;
+}
+.admin [role="status"] {
+  background: #fff1d8;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 10px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+.metrics div {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.metrics strong {
+  display: block;
+  color: var(--ink);
+  font-size: 25px;
+}
+.panel {
+  padding: 16px 24px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.admin-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.admin-row + .admin-row {
+  border-top: 1px solid var(--line);
+}
+.admin-row :is(strong, a) {
+  margin-right: auto;
+}
+.admin-row :is(button, b) {
+  color: var(--accent);
+  padding: 6px;
+  font-weight: 550;
+}
+.admin-row :is(button, b):hover {
+  text-decoration: underline;
+}
+.admin-row input[type="datetime-local"] {
+  width: auto;
+  max-width: 100%;
+}
+.admin-row :is(time, span),
+.edit-book small {
+  color: var(--quiet);
+}
+.edit-book {
+  display: grid;
+  align-items: center;
+  gap: 12px 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 24px;
+}
+.edit-book input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+}
+.preview {
+  margin-top: 20px;
+}
+.preview h2 {
+  font-size: 20px;
+}
+.preview p {
+  white-space: pre-wrap;
+  line-height: 2;
+  max-height: 45vh;
+  overflow: auto;
+  margin: 16px auto;
+}
+@media (max-width: 700px) {
+  .edit-book {
+    grid-template-columns: 1fr;
+  }
+  .admin-row {
+    gap: 10px;
+  }
+  .admin-row :is(strong, a) {
+    width: 100%;
+  }
+  .panel {
+    padding: 12px;
+  }
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .metrics div {
+    font-size: 12px;
+    padding: 10px;
+  }
+}

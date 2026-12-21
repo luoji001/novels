@@ -1,0 +1,183 @@
+.reader {
+  --bg: #f6f0e3;
+  --fg: #383123;
+  --panel: #fffaf1;
+  --edge: #ded8ca;
+  min-height: 100dvh;
+  color: var(--fg);
+  background: var(--bg);
+  padding: 90px 20px 140px;
+  overflow-wrap: anywhere;
+}
+.reader.light {
+  --bg: #fff;
+  --panel: #fafafa;
+  --edge: #ddd;
+  --fg: #222;
+}
+.reader.green {
+  --bg: #e1ecdf;
+  --panel: #f1f7ee;
+  --edge: #cbdcc9;
+  --fg: #283831;
+}
+.reader.dark {
+  --bg: #1d2025;
+  --fg: #b9b7af;
+  --panel: #262a31;
+  --edge: #393d42;
+  --accent: #ed9673;
+  color-scheme: dark;
+}
+.reader header,
+.reader a,
+.reader button,
+.reader nav,
+.reader-turn,
+.reader h2,
+.reader label,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reader header,
+.reader-turn,
+.reader h2 {
+  justify-content: space-between;
+}
+.reader header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--edge);
+  padding: 0 5%;
+  height: 56px;
+  z-index: 2;
+}
+.reader header a {
+  max-width: 80%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.reader header div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+}
+.reader article,
+.reader-turn {
+  margin: auto;
+}
+.reader h1 {
+  font: 800 1.55em/1.55 var(--serif);
+  margin: 10px 0 38px;
+}
+.reader p {
+  text-indent: 2em;
+  scroll-margin-top: 85px;
+  text-align: justify;
+}
+.reader-turn {
+  padding-top: 30px;
+  border-top: 1px solid var(--edge);
+  margin-top: 40px;
+}
+.reader nav {
+  position: fixed;
+  border-radius: 14px;
+  background: var(--panel);
+  top: 38%;
+  right: max(30px, 4%);
+  flex-direction: column;
+  border: 1px solid var(--edge);
+  padding: 9px;
+}
+.reader nav button {
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  min-width: 45px;
+  padding: 10px 0;
+}
+.reader.quiet nav,
+.reader.quiet header {
+  visibility: hidden;
+}
+.reader-shade {
+  position: fixed;
+  inset: 0;
+  background: #0004;
+  z-index: 5;
+}
+.reader aside {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+  width: min(100%, 410px);
+  background: var(--panel);
+  padding: 28px 24px calc(30px + env(safe-area-inset-bottom));
+  overflow: auto;
+}
+.reader aside a,
+.reader label,
+.options,
+.reader h2 {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.reader h2 {
+  font-size: 18px;
+}
+.options button {
+  border: 1px solid var(--edge);
+  flex: auto;
+  justify-content: center;
+  border-radius: 7px;
+  padding: 6px;
+}
+.options button.active {
+  border-color: currentColor;
+}
+.reader input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  margin: 0 12px;
+}
+.reader aside > button {
+  margin: 20px auto 0;
+}
+@media (max-width: 1200px) {
+  .reader {
+    padding-top: 69px;
+  }
+  .reader h1 {
+    font-size: 1.27em;
+    margin-bottom: 26px;
+  }
+  .reader nav {
+    flex-direction: row;
+    justify-content: space-evenly;
+    inset: auto 0 0;
+    border-radius: 0;
+    padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+  }
+  .reader nav button {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+  .reader aside {
+    height: auto;
+    max-height: 80dvh;
+    border-radius: 18px 18px 0 0;
+    left: 0;
+    margin: auto;
+    padding-top: 8px;
+  }
+}
