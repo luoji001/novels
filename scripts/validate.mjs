@@ -23,7 +23,7 @@ const probe = createServer().listen(0, "127.0.0.1");
 await once(probe, "listening");
 const port = probe.address().port;
 probe.close();
-const agent = resolve(process.env.AGENT_DIR ?? "../information-novle-agent");
+const agent = resolve(process.env.AGENT_DIR ?? "../information-novle-harness");
 const password = secret();
 process.env.POSTGRES_PASSWORD = password;
 const container = docker(

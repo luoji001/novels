@@ -9,7 +9,7 @@ const { PUBLISHER_URL, PUBLISHER_TOKEN } = parseEnv(
 );
 if (PUBLISHER_URL !== "http://127.0.0.1:3210" || !PUBLISHER_TOKEN)
   throw new Error("本地站点配置错误");
-const agent = resolve(process.env.AGENT_DIR ?? "../information-novle-agent");
+const agent = resolve(process.env.AGENT_DIR ?? "../information-novle-harness");
 const fixture = process.argv[2] === "--demo-ten";
 const result = fixture
   ? spawnSync(

@@ -1,6 +1,6 @@
 # 拾页书城 · information-novle
 
-本地小说站点，独立于 `../information-novle-agent` 运行。TypeScript、Next.js App Router、PostgreSQL 16、Prisma、Auth.js、Tailwind CSS。读者页面和发布管理共用一个 Web 进程，排期由另一进程处理；网站不访问 Agent 的模型配置或创作目录。当前面向本地验收，不要直接暴露到公网。
+本地小说站点，独立于 `../information-novle-harness` 运行。TypeScript、Next.js App Router、PostgreSQL 16、Prisma、Auth.js、Tailwind CSS。读者页面和发布管理共用一个 Web 进程，排期由另一进程处理；网站不访问 Agent 的模型配置或创作目录。当前面向本地验收，不要直接暴露到公网。
 
 ## 本地启动
 
@@ -21,7 +21,7 @@ pnpm dev
 
 ## 试用自动发布
 
-Agent 需先安装依赖并编译核心模块，详见 [Agent 发布指南](../information-novle-agent/docs/publisher.md)。两个项目间传输的只有书籍资料、封面、最终正文及校验信息，不分享数据库。以下命令在**网站目录**执行，读取本地发布凭证，不向终端打印：
+Agent 需先安装依赖并编译核心模块，详见 [Agent 发布指南](../information-novle-harness/docs/publisher.md)。两个项目间传输的只有书籍资料、封面、最终正文及校验信息，不分享数据库。以下命令在**网站目录**执行，读取本地发布凭证，不向终端打印：
 
 ```sh
 # 建立临时 InkOS 工作区，模拟模型决策，走真实写作管线和发布 HTTP，生成十章待审核的联调样书
