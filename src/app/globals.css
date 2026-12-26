@@ -650,49 +650,9 @@ p {
 .chapters {
   gap: 0 26px;
 }
-.chapter-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  border-bottom: 1px solid var(--line);
-}
-.chapter-row a {
-  flex: 1;
-  min-width: 0;
+.chapters a {
   padding: 15px 0;
-}
-.chapter-copy {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--quiet);
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.chapter-copy:hover,
-.chapter-copy.copied {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: #fdf4f0;
-}
-.chapter-copy.failed {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.spin {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  border-bottom: 1px solid var(--line);
 }
 .signin {
   margin: 40px auto;

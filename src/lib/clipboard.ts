@@ -33,28 +33,3 @@ export async function copyText(text: string): Promise<boolean> {
   }
   return fallbackCopy(text);
 }
-
-export async function copyAsyncText(
-  load: () => Promise<string>,
-): Promise<boolean> {
-  const loaded = load();
-  if (
-    typeof ClipboardItem !== "undefined" &&
-    typeof navigator !== "undefined" &&
-    typeof navigator.clipboard?.write === "function"
-  ) {
-    try {
-      const item = new ClipboardItem({
-        "text/plain": loaded.then(
-          (text) => new Blob([text], { type: "text/plain" }),
-        ),
-      });
-      await navigator.clipboard.write([item]);
-      return true;
-    } catch {
-      // Fall through: ensure load error propagates, otherwise try writeText/execCommand.
-    }
-  }
-  const text = await loaded;
-  return copyText(text);
-}
