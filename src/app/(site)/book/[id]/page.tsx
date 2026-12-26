@@ -8,6 +8,7 @@ import { viewer } from "@/auth";
 import { toggleShelf } from "@/app/actions";
 import { Cover, Section } from "@/components/Books";
 import { Continue } from "@/components/Continue";
+import { CopyChapterButton } from "@/components/CopyChapterButton";
 const details = cache(async (id: string) => {
   const book = await db.book.findFirst({
     where: { id, ...visible },
@@ -85,9 +86,16 @@ export default async function Book({ params }: Props) {
       <Section title={`章节目录 · ${book.chapters.length} 章`} />
       <div className="chapters">
         {book.chapters.map((c) => (
-          <Link href={`/book/${id}/${c.number}`} key={c.number}>
-            第{c.number}章　{c.live!.title}
-          </Link>
+          <div className="chapter-row" key={c.number}>
+            <Link href={`/book/${id}/${c.number}`}>
+              第{c.number}章　{c.live!.title}
+            </Link>
+            <CopyChapterButton
+              bookId={id}
+              number={c.number}
+              title={c.live!.title}
+            />
+          </div>
         ))}
       </div>
     </>

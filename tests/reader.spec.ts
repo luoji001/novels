@@ -82,6 +82,44 @@ test("手机游客阅读、主题保持、切章、本地续读", async ({ page 
     "续读第 3 章",
   );
 });
+test("作品详情页与阅读页均可一键复制整章正文", async ({
+  page,
+  context,
+  request,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator(".hero h1 a").click();
+  await expect(page.locator(".book-detail")).toBeVisible();
+  await fits(page);
+  const bookId = new URL(page.url()).pathname.split("/").pop()!;
+
+  const badNum = await request.get(`/api/books/${bookId}/chapters/0`);
+  expect(badNum.status()).toBe(400);
+  const missing = await request.get(`/api/books/${bookId}/chapters/9999`);
+  expect(missing.status()).toBe(404);
+
+  const detailCopy = page.getByRole("button", { name: "复制第1章" });
+  await detailCopy.click();
+  await expect(detailCopy).toContainText("已复制");
+  const copiedFromDetail = await page.evaluate(() =>
+    navigator.clipboard.readText(),
+  );
+  expect(copiedFromDetail).toContain("第1章　");
+  expect(copiedFromDetail).toContain("陆青");
+
+  await page.getByText("开始阅读").click();
+  await expect(page.locator("article")).toContainText("陆青");
+  await fits(page);
+  const readerCopy = page.getByRole("button", { name: "复制本章" });
+  await readerCopy.click();
+  await expect(readerCopy).toContainText("已复制");
+  const copiedFromReader = await page.evaluate(() =>
+    navigator.clipboard.readText(),
+  );
+  expect(copiedFromReader).toBe(copiedFromDetail);
+});
 test("读者注册、收藏、权限隔离与两台设备间段落续读", async ({
   page,
   browser,

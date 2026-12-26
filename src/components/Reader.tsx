@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   List,
   Settings2,
   Moon,
@@ -12,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { progressKey } from "./Continue";
+import { formatChapterText } from "@/lib/chapter-text";
+import { copyText } from "@/lib/clipboard";
 type Props = {
   id: string;
   number: number;
@@ -55,6 +59,10 @@ export default function Reader({
   const [menu, show] = useState<"settings" | "list" | null>(null);
   const [bars, display] = useState(true);
   const [percent, progress] = useState(0);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ref = useRef<HTMLElement>(null);
   const initialized = useRef(false);
   const touch = useRef<[number, number]>([0, 0]);
@@ -141,6 +149,18 @@ export default function Reader({
   }, [id, number, saved]);
   const toggleNight = () =>
     update({ theme: prefs.theme === "dark" ? "paper" : "dark" });
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+  async function copyChapter() {
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    const ok = await copyText(formatChapterText(number, title, paragraphs));
+    setCopyState(ok ? "copied" : "error");
+    copyTimer.current = setTimeout(() => setCopyState("idle"), 2000);
+  }
   return (
     <div className={`reader ${prefs.theme} ${bars ? "" : "quiet"}`}>
       <header>
@@ -212,6 +232,28 @@ export default function Reader({
         <button onClick={() => show("list")}>
           <List size={20} />
           目录
+        </button>
+        <button
+          className={copyState === "copied" ? "active" : ""}
+          onClick={copyChapter}
+          aria-label="复制本章"
+        >
+          {copyState === "copied" ? (
+            <>
+              <Check size={20} />
+              已复制
+            </>
+          ) : copyState === "error" ? (
+            <>
+              <Copy size={20} />
+              失败
+            </>
+          ) : (
+            <>
+              <Copy size={20} />
+              复制
+            </>
+          )}
         </button>
         <button onClick={() => show("settings")}>
           <Settings2 size={20} />

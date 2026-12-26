@@ -6,6 +6,10 @@ import {
   submission,
   validSlots,
 } from "../src/lib/policy";
+import {
+  formatChapterText,
+  splitChapterParagraphs,
+} from "../src/lib/chapter-text";
 it("北京时间排期：跨日、同一时段不重复、无须按顺序填写", () => {
   expect(
     nextSlot(new Date("2026-01-01T00:00:00Z"), "20:00,08:00").toISOString(),
@@ -39,4 +43,16 @@ it("未审核或审稿后有改动的正文都不能发布", () => {
   ]) {
     expect(submission.safeParse({ ...packet, ...change }).success).toBe(false);
   }
+});
+it("整章复制格式化：去除多余空行并以双换行拼接标题与正文", () => {
+  expect(splitChapterParagraphs("  第一段 \r\n\r\n  第二段\n\n")).toEqual([
+    "第一段",
+    "第二段",
+  ]);
+  expect(formatChapterText(3, " 十分之一的反击 ", "第一段\r\n\n第二段")).toBe(
+    "第3章　十分之一的反击\n\n第一段\n\n第二段",
+  );
+  expect(formatChapterText(1, "首章", ["甲", "", " 乙 "])).toBe(
+    "第1章　首章\n\n甲\n\n乙",
+  );
 });

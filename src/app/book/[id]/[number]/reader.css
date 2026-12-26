@@ -104,6 +104,9 @@
   min-width: 45px;
   padding: 10px 0;
 }
+.reader nav button.active {
+  color: var(--accent);
+}
 .reader.quiet nav,
 .reader.quiet header {
   visibility: hidden;
