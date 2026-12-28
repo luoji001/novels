@@ -1,4 +1,5 @@
 import { timingSafeEqual, createHash } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -95,9 +96,9 @@ async function handle(request: Request, context: Context) {
       parts[0] === "chapters" &&
       /^[1-9]\d{0,6}$/.test(parts[1])
     ) {
-      return response(
-        await ingestChapter(bookId, Number(parts[1]), await json()),
-      );
+      const result = await ingestChapter(bookId, Number(parts[1]), await json());
+      revalidatePath("/", "layout");
+      return response(result);
     }
     if (
       request.method === "PUT" &&

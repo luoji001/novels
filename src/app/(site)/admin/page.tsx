@@ -216,7 +216,7 @@ export default async function Admin({
             <button name="action" value="settings" className="primary">
               保存设置
             </button>
-            <small>新设置不改变已有排期。修订已公开章节后须再次确认。</small>
+            <small>新设置不改变已有排期。自动/定时模式下修订已公开章节将自动发布替换。</small>
           </form>
           <form action={edit} className="panel admin-row mt-4">
             <input type="hidden" name="bookId" value={book} />

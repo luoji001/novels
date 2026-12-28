@@ -93,24 +93,37 @@ export async function ingestChapter(
         versions: {
           orderBy: { revision: "desc" },
           take: 1,
-          select: { revision: true, digest: true, id: true },
+          select: { revision: true, digest: true, id: true, stage: true },
         },
       },
     });
     const last = chapter.versions[0] ?? null;
-    if (checkRevision(last, revision, hash) === "duplicate")
+    if (checkRevision(last, revision, hash) === "duplicate") {
+      if (
+        last &&
+        last.stage === "PENDING" &&
+        (book.mode === "AUTO" ||
+          (book.mode === "TIMED" && Boolean(chapter.liveId)))
+      ) {
+        const released = await release(tx, last.id, false);
+        return { id: last.id, released };
+      }
       return { id: last.id, duplicate: true };
+    }
     const chapterId = chapter.id;
     await tx.version.updateMany({
       where: { chapterId, stage: { in: ["PENDING", "SCHEDULED"] } },
       data: { stage: "ARCHIVED" },
     });
     let releaseAt: Date | null = null;
-    // Updating a public chapter always requires explicit confirmation.
-    if (!chapter.liveId && book.mode !== "MANUAL") {
-      if (book.mode === "TIMED") {
-        releaseAt = nextSlot(await slotCursor(tx, bookId), book.slots);
-      } else releaseAt = new Date();
+    // In AUTO mode, both new chapters and revisions to live chapters publish automatically.
+    // In TIMED mode, new chapters enter the scheduled queue while revisions to live chapters replace immediately.
+    if (book.mode === "AUTO") {
+      releaseAt = new Date();
+    } else if (book.mode === "TIMED") {
+      releaseAt = chapter.liveId
+        ? new Date()
+        : nextSlot(await slotCursor(tx, bookId), book.slots);
     }
     const version = await tx.version.create({
       data: {
@@ -125,7 +138,13 @@ export async function ingestChapter(
       },
     });
     await log(tx, bookId, `接收第 ${number} 章 v${revision}`);
-    if (book.mode === "AUTO" && releaseAt) await release(tx, version.id, true);
+    if (
+      releaseAt &&
+      (book.mode === "AUTO" ||
+        (book.mode === "TIMED" && Boolean(chapter.liveId)))
+    ) {
+      await release(tx, version.id, true);
+    }
     return { id: version.id };
   });
 }

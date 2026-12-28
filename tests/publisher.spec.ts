@@ -230,6 +230,20 @@ test("Agent CLI 推送、失败补发、去重、审核、版本回滚和下架"
   await expect(page.getByText("回滚此版")).toBeVisible();
   await page.getByText("回滚此版").click();
   await expect.poll(async () => (await manifest()).chapters[0].live).toBe(1);
+  // Switch to AUTO mode: updating an already-live chapter replaces immediately without manual confirmation
+  await page.getByLabel("后续新章").selectOption("AUTO");
+  await page.getByText("保存设置").click();
+  await expect(page.getByRole("status")).toContainText("已保存");
+  await chapter("自动替换后的渡口");
+  expect(sync().sent).toBe(1);
+  expect((await manifest()).chapters[0]).toMatchObject({
+    live: 3,
+    revision: 3,
+    stage: "LIVE",
+  });
+  await page.goto(url + "/1");
+  await expect(page.locator("article p")).toHaveText("自动替换后的渡口");
+  await page.goto(admin);
   await page.getByLabel("整书下架").check();
   await page.getByText("保存设置").click();
   await expect.poll(async () => (await manifest()).hidden).toBe(true);
